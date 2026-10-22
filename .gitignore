@@ -1,0 +1,4 @@
+*.o
+*~
+Phase1/bin/*
+Phase1/libs/*
