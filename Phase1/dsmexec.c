@@ -12,7 +12,7 @@ int main(int argc, char *argv[])
   char          *machine_file = argv[1];
   
   /* Step #1- Machine file management */
-  int ret = file_management_correction(machine_file, &num_procs, &proc_array);
+  int ret = file_management(machine_file, &num_procs, &proc_array);
   if(ret == -1) ERROR_EXIT("file_management");
 
   /* Children processes management  */
