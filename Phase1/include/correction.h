@@ -16,9 +16,6 @@ int spawn_local_procs_correction(int num_procs, remote_proc_t proc_array[], int 
 //Step 3
 int wait_for_all_io_correction(int num_procs, remote_proc_t proc_array[], int master_fd);
 
-//Child process (Zombies) Management
-int childprocs_mgmt_setup_correction(void); 
-
 //Network
 int socket_creation_correction(int *master_port);
 
