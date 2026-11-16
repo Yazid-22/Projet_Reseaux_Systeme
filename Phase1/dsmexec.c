@@ -24,7 +24,7 @@ int main(int argc, char *argv[])
   
   /* Step #2- Master server socket creation */
   int master_port = 0;
-  int master_socket_fd = socket_creation_correction(&master_port);
+  int master_socket_fd = socket_creation(&master_port);
   if(master_socket_fd == -1) ERROR_EXIT("socket_creation");
 
   /* Step #3- Spawn local processes and launch remote processes */

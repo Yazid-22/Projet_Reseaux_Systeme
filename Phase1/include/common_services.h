@@ -8,6 +8,9 @@
 #include <string.h>
 #include <pthread.h>
 #include <stdint.h>
+#include <sys/socket.h>
+#include <sys/types.h>
+#include <netinet/in.h>
 
 #define ERROR_EXIT(str){						\
     fprintf(stderr,"%s error @ [%s:line %i] : %s\n", str,		\
