@@ -1,8 +1,8 @@
 #include "common_services.h"
 
 /* This function:
- * - launches the local processes which will execute the program through SSH
- * - setup the output redirection of child processes to dsmexec */
+- - launches the local processes which will execute the program through SSH
+- - setup the output redirection of child processes to dsmexec */
 int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port, int argc, char *argv[])
 {
   int ret = 0;
@@ -17,7 +17,7 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
   }
 
   char *dsm_bin = getenv("DSM_BIN");
-  
+
   for(int proc_idx = 0 ; proc_idx < num_procs ; proc_idx++){
     fprintf(stdout,"=== Launching process %i/%i on machine: %s for command: %s\n",
 	    proc_idx,
@@ -48,7 +48,7 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
     }
 
     if (pid == 0) {
-      /* Enfant local : redirection de stdout et stderr vers l'écriture des tubes */
+      /* enfant local: redirection de stdout et stderr vers l'ecriture des tubes */
       int ret_dup_out = dup2(proc_array[proc_idx].stdout_pipe[1], STDOUT_FILENO);
       if (ret_dup_out == -1) {
         exit(EXIT_FAILURE);
@@ -59,54 +59,67 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
         exit(EXIT_FAILURE);
       }
 
-      /* Fermeture des extrémités de tubes dans l'enfant */
+      /* fermeture des extremites de tubes encore ouvertes dans l'enfant */
       for (int i = 0; i <= proc_idx; i++) {
-        close(proc_array[i].stdout_pipe[0]);
-        close(proc_array[i].stdout_pipe[1]);
-        close(proc_array[i].stderr_pipe[0]);
-        close(proc_array[i].stderr_pipe[1]);
+        if (proc_array[i].stdout_pipe[0] >= 0) {
+          close(proc_array[i].stdout_pipe[0]);
+        }
+        if (proc_array[i].stdout_pipe[1] >= 0) {
+          close(proc_array[i].stdout_pipe[1]);
+        }
+        if (proc_array[i].stderr_pipe[0] >= 0) {
+          close(proc_array[i].stderr_pipe[0]);
+        }
+        if (proc_array[i].stderr_pipe[1] >= 0) {
+          close(proc_array[i].stderr_pipe[1]);
+        }
       }
 
-      char rank_str[32];
-      char num_str[32];
-      char port_str[32];
-      snprintf(rank_str, sizeof(rank_str), "%d", proc_idx);
-      snprintf(num_str, sizeof(num_str), "%d", num_procs);
-      snprintf(port_str, sizeof(port_str), "%d", master_port);
+      char env_rank[64];
+      char env_num[64];
+      char env_host[MAX_STR + 32];
+      char env_port[64];
 
-      setenv("DSMEXEC_RANKID", rank_str, 1);
-      setenv("DSMEXEC_RANKNUM", num_str, 1);
-      setenv("DSMEXEC_HOSTNAME", hostname, 1);
-      setenv("DSMEXEC_PORTNUM", port_str, 1);
+      snprintf(env_rank, sizeof(env_rank), "DSMEXEC_RANKID=%d", proc_idx);
+      snprintf(env_num, sizeof(env_num), "DSMEXEC_RANKNUM=%d", num_procs);
+      snprintf(env_host, sizeof(env_host), "DSMEXEC_HOSTNAME=%s", hostname);
+      snprintf(env_port, sizeof(env_port), "DSMEXEC_PORTNUM=%d", master_port);
 
-      int cmd_argc = argc - 2;
-      int ssh_argc = cmd_argc + 3;
-      char **ssh_argv = malloc((size_t)ssh_argc * sizeof(char *));
-      if (ssh_argv == NULL) {
-        exit(EXIT_FAILURE);
-      }
-
-      char cmd_path[MAX_STR];
+      char cmd_path[MAX_STR * 2];
       if (dsm_bin != NULL) {
         snprintf(cmd_path, sizeof(cmd_path), "%s/%s", dsm_bin, argv[2]);
       } else {
         snprintf(cmd_path, sizeof(cmd_path), "%s", argv[2]);
       }
 
-      ssh_argv[0] = "ssh";
-      ssh_argv[1] = proc_array[proc_idx].machine;
-      ssh_argv[2] = cmd_path;
-      for (int i = 1; i < cmd_argc; i++) {
-        ssh_argv[2 + i] = argv[2 + i];
+      
+      int cmd_argc = argc - 2;
+      int ssh_argc = 2 + 1 + 4 + cmd_argc + 1;
+      char **ssh_argv = malloc((size_t)ssh_argc * sizeof(char *));
+      if (ssh_argv == NULL) {
+        exit(EXIT_FAILURE);
       }
-      ssh_argv[ssh_argc - 1] = NULL;
+
+      int idx = 0;
+      ssh_argv[idx++] = "ssh";
+      ssh_argv[idx++] = proc_array[proc_idx].machine;
+      ssh_argv[idx++] = "env";
+      ssh_argv[idx++] = env_rank;
+      ssh_argv[idx++] = env_num;
+      ssh_argv[idx++] = env_host;
+      ssh_argv[idx++] = env_port;
+      ssh_argv[idx++] = cmd_path;
+
+      for (int i = 1; i < cmd_argc; i++) {
+        ssh_argv[idx++] = argv[2 + i];
+      }
+      ssh_argv[idx] = NULL;
 
       execvp("ssh", ssh_argv);
       exit(EXIT_FAILURE);
     }
 
-
-    /* Parent (dsmexec) : garde [0] ouvert pour lire à l'étape 4, ferme [1] */
+    /* Parent (dsmexec) : garde [0] ouvert pour lire a l'etape 4, ferme [1] */
     proc_array[proc_idx].local_pid = pid;
     close(proc_array[proc_idx].stdout_pipe[1]);
     close(proc_array[proc_idx].stderr_pipe[1]);

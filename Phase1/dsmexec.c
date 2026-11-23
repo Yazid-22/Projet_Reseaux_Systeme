@@ -32,7 +32,7 @@ int main(int argc, char *argv[])
   if(ret == -1) ERROR_EXIT("spawn_local_procs");
 
   /* Step #4- Read all info on *all* file descriptors */
-  ret = wait_for_all_io_correction(num_procs, proc_array, master_socket_fd);
+  ret = wait_for_all_io(num_procs, proc_array, master_socket_fd);
   if(ret == -1) ERROR_EXIT("wait_for_all_io"); 
 
   /* Step #5- Clean up used resources (if any) */
