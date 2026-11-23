@@ -28,7 +28,7 @@ int main(int argc, char *argv[])
   if(master_socket_fd == -1) ERROR_EXIT("socket_creation");
 
   /* Step #3- Spawn local processes and launch remote processes */
-  ret = spawn_local_procs_correction(num_procs, proc_array, master_port, argc, argv);
+  ret = spawn_local_procs(num_procs, proc_array, master_port, argc, argv);
   if(ret == -1) ERROR_EXIT("spawn_local_procs");
 
   /* Step #4- Read all info on *all* file descriptors */
