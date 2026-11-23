@@ -16,7 +16,7 @@ spawn_management.o: spawn_management.c $(wildcard $(TOPDIR)/include/*.h)
 
 $(LIB): $(OBJS)
 	@-echo "=== Creating $@ library"
-	@-$(AR) -r $@ $^
+	@-$(AR) -r $@ $^ $? 2> /dev/null
 
 .PHONY: all clean distclean install
 
