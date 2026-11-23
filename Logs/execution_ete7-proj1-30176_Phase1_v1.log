@@ -1,0 +1,153 @@
+=========== DSMEXEC runs on : babouin 
+=========== Machine file (/tmp/machinefile) contents 
+caribou.pedago.ipb.fr
+corneille.pedago.ipb.fr
+ecureuil.pedago.ipb.fr
+gazelle.pedago.ipb.fr
+ 
+=========================================
+ 
+============== Versions of commands used ===========
+fdd0052218b1492cf9c22cdbf2eb50e90f4b43b5  /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/dsmexec
+f6bd371c24dfd0d9a32b4f21fa76e2bea6420f18  /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+f391c86140aa99d30faa947d320f54cb4aae34a1  /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+49fa411c3562687eea19f15363b862f5b78ed670  /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+====================================================
+ 
+ 
+=============== REGULAR TEST (calcul) ==============
+somme = 6
+====================================================
+ 
+ 
+====================================================
+================== DSMEXEC TESTS ===================
+====================================================
+ 
+================== hello (try #1) ==================
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 51103
+=== Listener socket port is 51103
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Call to wait_for_all_io
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+================== hello (try #2) ==================
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 49361
+=== Listener socket port is 49361
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello
+=== Call to wait_for_all_io
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/hello': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+====================================================
+ 
+================== calcul (try #1) =================
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 51239
+=== Listener socket port is 51239
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Call to wait_for_all_io
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+================== calcul (try #2) =================
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 40855
+=== Listener socket port is 40855
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul
+=== Call to wait_for_all_io
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/calcul': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+====================================================
+ 
+================ data_exchange (try #1) ============
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 57971
+=== Listener socket port is 57971
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Call to wait_for_all_io
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+================ data_exchange (try #2) ============
+=== Opening file: /tmp/machinefile
+=== Call to childprocs_mgmt_setup
+listening socket created on port: 51493
+=== Listener socket port is 51493
+=== Launching process 0/4 on machine: caribou.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 1/4 on machine: corneille.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 2/4 on machine: ecureuil.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Launching process 3/4 on machine: gazelle.pedago.ipb.fr for command: /net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange
+=== Call to wait_for_all_io
+[Proc  0 : caribou.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  0 : caribou.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  1 : corneille.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] Warning: untrusted X11 forwarding setup failed: xauth key data not generated
+[Proc  2 : ecureuil.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+[Proc  3 : gazelle.pedago.ipb.fr : stderr] env: '/net/npers/mercier/Cours/PR204/Solution/GitHub/Phase1/bin//net/npers/mercier/Cours/PR204/Suivi_Thor/2026-2027/Repos/ete7-proj1-30176/Phase1/bin/data_exchange': No such file or directory
+=== dsmexec cleanup ...
+=== Done
+====================================================
+====================================================
+ 
