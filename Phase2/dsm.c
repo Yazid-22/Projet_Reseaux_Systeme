@@ -1,5 +1,10 @@
 #include "dsm_impl.h"
 
+static void erreur(const char *msg)
+{
+  perror(msg);
+  exit(EXIT_FAILURE);
+}
 /* Ces deux variables sont utilisables  */
 /* dans les programmes utilisateurs     */
 int dsm_node_num;
@@ -46,7 +51,91 @@ char *dsm_init(void)
   /* Recuperation de l'adresse IP ou du nom de machine */
   /* et du numero de port . Ces informations sont aussi passees */ 
   /* sous forme de variables d'environnement */
-  
+  char *env_rank = getenv("DSMEXEC_RANKID");
+  char *env_nb = getenv("DSMEXEC_RANKNUM");
+  char *env_host = getenv("DSMEXEC_HOSTNAME");
+  char *env_port = getenv("DSMEXEC_PORTNUM");
+
+  if (env_rank == NULL || env_nb == NULL || env_host == NULL || env_port == NULL) {
+    erreur("Variables d'environnement DSMEXEC manquantes");
+  }
+
+  dsm_node_id = atoi(env_rank);
+  dsm_node_num = atoi(env_nb);
+  if (dsm_node_id < 0 || dsm_node_num <= 0 || dsm_node_id >= dsm_node_num) {
+  erreur("Valeurs de rang invalides");
+  }
+
+  int port_local = 0;
+  int sock_ecoute = socket_creation(&port_local, 0);
+  if (sock_ecoute < 0) {
+  erreur("socket_creation");
+  }
+
+  proc_conn_info_t infos_moi;
+  memset(&infos_moi, 0, sizeof(infos_moi));
+  infos_moi.rank = dsm_node_id;
+  infos_moi.port_num = port_local;
+  if (gethostname(infos_moi.machine, MAX_STR) < 0)
+  {
+    erreur("gethostname");
+  }
+
+  int sock_exec = connect_to_host(env_host, atoi(env_port));
+  if (sock_exec < 0)
+  {
+    erreur("connect_to_host(dsmexec)");
+  }
+
+  size_t taille_info = sizeof(proc_conn_info_t);
+  if (write_exact(sock_exec, &dsm_node_id, sizeof(int)) != 0)
+    erreur("write_exact(rank)");
+  if (write_exact(sock_exec, &taille_info, sizeof(size_t)) != 0)
+    erreur("write_exact(taille_info)");
+  if (write_exact(sock_exec, &infos_moi, taille_info) != 0)
+    erreur("write_exact(infos_moi)");
+
+  procs = calloc((size_t)dsm_node_num, sizeof(dsm_proc_t));
+  if (procs == NULL)
+    erreur("calloc(procs)");
+
+  for (int i = 0; i < dsm_node_num; i++) {
+    procs[i].fd = -1;
+    if (read_exact(sock_exec, &procs[i].connect_info, taille_info) != 0)
+      erreur("read_exact(connect_info)");
+  }
+  close(sock_exec);
+
+  for (int j = dsm_node_id + 1; j < dsm_node_num; j++) {
+    int fd_pair = connect_to_host(procs[j].connect_info.machine,procs[j].connect_info.port_num);
+    if (fd_pair < 0)
+      erreur("connect_to_host(pair)");
+    if (write_exact(fd_pair, &dsm_node_id, sizeof(int)) != 0)
+      erreur("write_exact(id pair)");
+    procs[j].fd = fd_pair;
+  }
+
+  for (int k = 0; k < dsm_node_id; k++) {
+    int fd_accept;
+    do {
+      fd_accept = accept(sock_ecoute, NULL, NULL);
+    } while (fd_accept < 0 && errno == EINTR);
+    if (fd_accept < 0)
+      erreur("accept");
+
+    int rang_distant = -1;
+    if (read_exact(fd_accept, &rang_distant, sizeof(int)) != 0)
+      erreur("read_exact(rang_distant)");
+    if (rang_distant < 0 || rang_distant >= dsm_node_num) {
+      fprintf(stderr, "Rang distant invalide: %d\n", rang_distant);
+      exit(EXIT_FAILURE);
+    }
+    procs[rang_distant].fd = fd_accept;
+  }
+
+  close(sock_ecoute);
+
+
   /* Connexion au processus dsmexec en utilisant ces deux infos */
   
   /* Creation de la socket d'ecoute pour etablir les connexions */
@@ -62,7 +151,7 @@ char *dsm_init(void)
   /* On ecoute sur la socket d'ecoute */
 
   /* Allocation du tableau procs */
-  procs = NULL;
+  
     
   /* Recuperation des infos de connexion des autres processus */
   /* Ces informations sont envoyees par dsmexec */

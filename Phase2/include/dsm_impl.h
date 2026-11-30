@@ -13,6 +13,10 @@
 #include <errno.h>
 #include <string.h>
 #include <assert.h>
+#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <netdb.h>
+#include <stdint.h>
 
 //This constant can be modified
 #define PAGE_NUMBER (100)
@@ -91,6 +95,9 @@ extern dsm_page_info_t table_page[];
 
 //internal function prototypes
 int              socket_creation(int *port_num, int type);
+int              write_exact(int fd, const void *buf, size_t taille);
+int              read_exact(int fd, void *buf, size_t taille);
+int              connect_to_host(const char *machine, int port);
 void            *num2address(int numpage);
 int              address2num(char *addr);
 void             dsm_change_info(int numpage, dsm_page_owner_t owner);
