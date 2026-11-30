@@ -51,12 +51,12 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
       /* enfant local: redirection de stdout et stderr vers l'ecriture des tubes */
       int ret_dup_out = dup2(proc_array[proc_idx].stdout_pipe[1], STDOUT_FILENO);
       if (ret_dup_out == -1) {
-        exit(EXIT_FAILURE);
+        _exit(EXIT_FAILURE);
       }
 
       int ret_dup_err = dup2(proc_array[proc_idx].stderr_pipe[1], STDERR_FILENO);
       if (ret_dup_err == -1) {
-        exit(EXIT_FAILURE);
+        _exit(EXIT_FAILURE);
       }
 
       /* fermeture des extremites de tubes encore ouvertes dans l'enfant */
@@ -86,18 +86,22 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
       snprintf(env_port, sizeof(env_port), "DSMEXEC_PORTNUM=%d", master_port);
 
       char cmd_path[MAX_STR * 2];
-      if (dsm_bin != NULL) {
-        snprintf(cmd_path, sizeof(cmd_path), "%s/%s", dsm_bin, argv[2]);
+      if (dsm_bin != NULL && dsm_bin[0] != '\0' && argv[2][0] != '/') {
+        size_t len = strlen(dsm_bin);
+        if (dsm_bin[len - 1] == '/') {
+          snprintf(cmd_path, sizeof(cmd_path), "%s%s", dsm_bin, argv[2]);
+        } else {
+          snprintf(cmd_path, sizeof(cmd_path), "%s/%s", dsm_bin, argv[2]);
+        }
       } else {
         snprintf(cmd_path, sizeof(cmd_path), "%s", argv[2]);
       }
 
-      
       int cmd_argc = argc - 2;
       int ssh_argc = 2 + 1 + 4 + cmd_argc + 1;
       char **ssh_argv = malloc((size_t)ssh_argc * sizeof(char *));
       if (ssh_argv == NULL) {
-        exit(EXIT_FAILURE);
+        _exit(EXIT_FAILURE);
       }
 
       int idx = 0;
@@ -116,7 +120,7 @@ int spawn_local_procs(int num_procs, remote_proc_t proc_array[], int master_port
       ssh_argv[idx] = NULL;
 
       execvp("ssh", ssh_argv);
-      exit(EXIT_FAILURE);
+      _exit(EXIT_FAILURE);
     }
 
     /* Parent (dsmexec) : garde [0] ouvert pour lire a l'etape 4, ferme [1] */
