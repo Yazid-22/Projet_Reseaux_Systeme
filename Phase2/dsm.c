@@ -28,14 +28,32 @@ static void *dsm_comm_daemon(void *arg)
 /* traitant de signal adequat */
 static void segv_handler(int sig, siginfo_t *info, void *context)
 {
-  void  *addr = info->si_addr; /* adresse qui a provoque une erreur */
-  
-  if ((addr >= (void *)BASE_ADDR) && (addr < (void *)TOP_ADDR)){
-    /* A modifier */
-    printf("[PROC %i] === FAULTY  ACCESS !!! \n", dsm_node_id);
-    abort();
-   } else {
-    /* SIGSEGV normal : ne rien faire*/
+  (void)sig;
+  (void)context;
+
+  void *addr = info->si_addr; /* adresse qui a provoque une erreur */
+
+  if ((addr >= (void *)BASE_ADDR) && (addr < (void *)TOP_ADDR)) {
+    int numpage = address2num((char *)addr);
+    int owner = get_owner(numpage);
+
+    if (owner < 0 || owner >= dsm_node_num || procs[owner].fd < 0) {
+      abort();
+    }
+
+    dsm_req_t req;
+    memset(&req, 0, sizeof(req));
+    req.type     = DSM_REQ;
+    req.source   = dsm_node_id;
+    req.page_num = numpage;
+
+    if (write_exact(procs[owner].fd, &req, sizeof(req)) != 0) {
+      erreur("write_exact(DSM_REQ)");
+    }
+
+    /* TODO Etape 3 : attendre la reception de la page via le thread de comm */
+  } else {
+    /* SIGSEGV normal : ne rien faire */
     abort();
   }
 }
