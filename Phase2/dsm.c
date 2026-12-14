@@ -5,6 +5,7 @@ static void erreur(const char *msg)
   perror(msg);
   exit(EXIT_FAILURE);
 }
+
 /* Ces deux variables sont utilisables  */
 /* dans les programmes utilisateurs     */
 int dsm_node_num;
@@ -14,15 +15,110 @@ dsm_page_info_t table_page[PAGE_NUMBER];
 
 static dsm_proc_t *procs = NULL;
 static pthread_t   comm_daemon;
+static sem_t       sem_page;
 
 static void *dsm_comm_daemon(void *arg)
-{  
-   while(1){
-     /* a modifier */
-     printf("[PROC %i] Waiting for incoming reqs \n", dsm_node_id);
-     sleep(2);
-   }
-   return NULL;
+{
+  (void)arg;
+
+  struct pollfd *fds = calloc((size_t)dsm_node_num, sizeof(struct pollfd));
+  if (fds == NULL) {
+    erreur("calloc(fds)");
+  }
+
+  for (int i = 0; i < dsm_node_num; i++) {
+    if (i == dsm_node_id) {
+      fds[i].fd = -1;
+    } else {
+      fds[i].fd = procs[i].fd;
+      fds[i].events = POLLIN;
+    }
+  }
+
+  while (1) {
+    int ret = poll(fds, (nfds_t)dsm_node_num, -1);
+    if (ret < 0) {
+      if (errno == EINTR)
+        continue;
+      erreur("poll");
+    }
+
+    for (int i = 0; i < dsm_node_num; i++) {
+      if (fds[i].fd < 0 || !(fds[i].revents & (POLLIN | POLLHUP | POLLERR)))
+        continue;
+
+      dsm_req_t req;
+      int r = read_exact(fds[i].fd, &req, sizeof(req));
+      if (r == 1) {
+        fds[i].fd = -1;
+        continue;
+      } else if (r < 0) {
+        erreur("read_exact(req)");
+      }
+
+      switch (req.type) {
+        case DSM_REQ: {
+          int owner = get_owner(req.page_num);
+          if (owner != dsm_node_id) {
+            if (write_exact(procs[owner].fd, &req, sizeof(req)) != 0)
+              erreur("write_exact(forward DSM_REQ)");
+          } else {
+            dsm_req_t rep;
+            memset(&rep, 0, sizeof(rep));
+            rep.type     = DSM_PAGE;
+            rep.source   = dsm_node_id;
+            rep.page_num = req.page_num;
+
+            if (write_exact(procs[req.source].fd, &rep, sizeof(rep)) != 0)
+              erreur("write_exact(DSM_PAGE)");
+            if (write_exact(procs[req.source].fd, num2address(req.page_num), (size_t)PAGE_SIZE) != 0)
+              erreur("write_exact(page data)");
+
+            dsm_protect_page(req.page_num, PROT_NONE);
+            dsm_change_info(req.page_num, req.source);
+
+            dsm_req_t upd;
+            memset(&upd, 0, sizeof(upd));
+            upd.type     = DSM_UPDATE;
+            upd.source   = req.source;
+            upd.page_num = req.page_num;
+
+            for (int k = 0; k < dsm_node_num; k++) {
+              if (k != dsm_node_id && k != req.source && procs[k].fd >= 0) {
+                if (write_exact(procs[k].fd, &upd, sizeof(upd)) != 0)
+                  erreur("write_exact(DSM_UPDATE)");
+              }
+            }
+          }
+          break;
+        }
+
+        case DSM_PAGE: {
+          dsm_protect_page(req.page_num, PROT_READ | PROT_WRITE);
+          if (read_exact(fds[i].fd, num2address(req.page_num), (size_t)PAGE_SIZE) != 0)
+            erreur("read_exact(page data)");
+          dsm_change_info(req.page_num, dsm_node_id);
+          sem_post(&sem_page);
+          break;
+        }
+
+        case DSM_UPDATE: {
+          dsm_change_info(req.page_num, req.source);
+          break;
+        }
+
+        case DSM_FINALIZE:
+          /* Etape 4 */
+          break;
+
+        default:
+          break;
+      }
+    }
+  }
+
+  free(fds);
+  return NULL;
 }
 
 /* traitant de signal adequat */
@@ -51,7 +147,11 @@ static void segv_handler(int sig, siginfo_t *info, void *context)
       erreur("write_exact(DSM_REQ)");
     }
 
-    /* TODO Etape 3 : attendre la reception de la page via le thread de comm */
+    while (sem_wait(&sem_page) < 0) {
+      if (errno != EINTR) {
+        erreur("sem_wait");
+      }
+    }
   } else {
     /* SIGSEGV normal : ne rien faire */
     abort();
@@ -81,27 +181,25 @@ char *dsm_init(void)
   dsm_node_id = atoi(env_rank);
   dsm_node_num = atoi(env_nb);
   if (dsm_node_id < 0 || dsm_node_num <= 0 || dsm_node_id >= dsm_node_num) {
-  erreur("Valeurs de rang invalides");
+    erreur("Valeurs de rang invalides");
   }
 
   int port_local = 0;
   int sock_ecoute = socket_creation(&port_local, 0);
   if (sock_ecoute < 0) {
-  erreur("socket_creation");
+    erreur("socket_creation");
   }
 
   proc_conn_info_t infos_moi;
   memset(&infos_moi, 0, sizeof(infos_moi));
   infos_moi.rank = dsm_node_id;
   infos_moi.port_num = port_local;
-  if (gethostname(infos_moi.machine, MAX_STR) < 0)
-  {
+  if (gethostname(infos_moi.machine, MAX_STR) < 0) {
     erreur("gethostname");
   }
 
   int sock_exec = connect_to_host(env_host, atoi(env_port));
-  if (sock_exec < 0)
-  {
+  if (sock_exec < 0) {
     erreur("connect_to_host(dsmexec)");
   }
 
@@ -125,7 +223,7 @@ char *dsm_init(void)
   close(sock_exec);
 
   for (int j = dsm_node_id + 1; j < dsm_node_num; j++) {
-    int fd_pair = connect_to_host(procs[j].connect_info.machine,procs[j].connect_info.port_num);
+    int fd_pair = connect_to_host(procs[j].connect_info.machine, procs[j].connect_info.port_num);
     if (fd_pair < 0)
       erreur("connect_to_host(pair)");
     if (write_exact(fd_pair, &dsm_node_id, sizeof(int)) != 0)
@@ -152,40 +250,14 @@ char *dsm_init(void)
   }
 
   close(sock_ecoute);
-
-
-  /* Connexion au processus dsmexec en utilisant ces deux infos */
-  
-  /* Creation de la socket d'ecoute pour etablir les connexions */
-  /* avec les autres processus applicatifs utilisant la dsm */
-  
-  /* Envoi des infos de connexion au processus dsmexec */
-  /* (structure de type proc_conn_info_t) */
-  /* Cette structure est opaque pour dsmexec */
-  /* donc il faut : 1- envoyer le rang du processus */
-  /*                2- envoyer la taille */
-  /*                3- envoyer la structure proprement dite */  
-  
-  /* On ecoute sur la socket d'ecoute */
-
-  /* Allocation du tableau procs */
-  
-    
-  /* Recuperation des infos de connexion des autres processus */
-  /* Ces informations sont envoyees par dsmexec */
-  /* ce sont des structures de type proc_conn_info_t */
-  
-  /* initialisation des connexions */ 
-  /* avec les autres processus : sequence connect/accept */
   
   /* Allocation des pages en tourniquet */
-  for(int idx = 0; idx < PAGE_NUMBER; idx ++){
+  for (int idx = 0; idx < PAGE_NUMBER; idx++) {
     dsm_map_page(idx);
-    if ((idx % dsm_node_num) == dsm_node_id){
+    if ((idx % dsm_node_num) == dsm_node_id) {
       dsm_protect_page(idx, PROT_READ | PROT_WRITE);
       dsm_reset_page(idx);
-    }
-    else {
+    } else {
       dsm_protect_page(idx, PROT_NONE);
     }
     dsm_change_info(idx, idx % dsm_node_num);
@@ -193,9 +265,14 @@ char *dsm_init(void)
   
   /* mise en place du traitant de SIGSEGV */
   struct sigaction act;
+  memset(&act, 0, sizeof(act));
   act.sa_flags     = SA_SIGINFO; 
   act.sa_sigaction = segv_handler;
   sigaction(SIGSEGV, &act, NULL);
+
+  if (sem_init(&sem_page, 0, 0) < 0) {
+    erreur("sem_init");
+  }
   
   /* creation du thread de communication           */
   /* ce thread va attendre et traiter les requetes */
@@ -212,10 +289,10 @@ void dsm_finalize(void)
 {
   fflush(NULL);
   
-   /* fermer proprement les connexions avec les autres processus */
+  /* fermer proprement les connexions avec les autres processus */
 
-   /* terminer *correctement* le thread de communication */
-   /* pour le moment :  */
+  /* terminer *correctement* le thread de communication */
+  /* pour le moment :  */
   pthread_cancel(comm_daemon);
   
   pthread_join(comm_daemon, NULL);
@@ -227,4 +304,3 @@ int dsm_page_size(void)
 {
   return PAGE_SIZE;
 }
-

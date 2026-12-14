@@ -17,7 +17,8 @@
 #include <arpa/inet.h>
 #include <netdb.h>
 #include <stdint.h>
-
+#include <poll.h>
+#include <semaphore.h>
 //This constant can be modified
 #define PAGE_NUMBER (100)
 
